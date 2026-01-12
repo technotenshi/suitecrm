@@ -1,0 +1,34 @@
+###############################################################################
+#                          Generated on phpdocker.io                          #
+###############################################################################
+
+services:
+    mariadb:
+        image: 'mariadb:11.0'
+        volumes:
+            - ./db/data:/var/lib/mysql
+        environment:
+            - MYSQL_ROOT_PASSWORD=visiting-quintet-alongside-underfoot-wrinkle
+            # - MYSQL_DATABASE=app
+            # - MYSQL_USER=app
+            # - MYSQL_PASSWORD=app
+        ports:
+            - '2003:3306'
+
+    webserver:
+        image: 'nginx:alpine'
+        working_dir: /opt/app
+        user: 501:20
+        volumes:
+            - './suite:/opt/app'
+            - './phpdocker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf'
+        ports:
+            - '2000:80'
+
+    php-fpm:
+        build: .
+        working_dir: /opt/app
+        volumes:
+            - './suite:/opt/app'
+            - './phpdocker/php-fpm/php-ini-overrides.ini:/etc/php/8.4/fpm/conf.d/99-overrides.ini'
+            - './phpdocker/php-fpm/php-ini-overrides.ini:/etc/php/8.4/cli/conf.d/99-overrides.ini'
