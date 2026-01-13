@@ -2,3 +2,4 @@
 *.zip
 db/data/
 suite/
+.env
