@@ -27,7 +27,22 @@ if [ -d ./suite/SuiteCRM-7.15.0 ]; then
 fi
 ```
 
-3) Create your environment file from the template:
+3) Fix permissions for SuiteCRM writable directories (important)
+
+SuiteCRM generates assets under ./suite/cache (CSS/JS). Nginx serves these as static files and must be able to read and traverse these directories. If permissions are too restrictive, you will see nginx errors like:
+"stat() ... failed (13: Permission denied)" and the browser will report wrong MIME types or missing JS/CSS.
+
+Run:
+
+```sh
+# Baseline: readable + traversable
+chmod -R 755 ./suite
+
+# Writable directories: allow PHP-FPM to write and nginx to read
+chmod -R 775 ./suite/cache ./suite/custom ./suite/modules ./suite/themes ./suite/data ./suite/upload
+```
+
+4) Create your environment file from the template:
 
 ```sh
 cp .env.sample .env
@@ -51,7 +66,7 @@ UID=1000
 GID=1000
 ```
 
-4) Build and start the containers:
+5) Build and start the containers:
 
 ```sh
 docker compose up -d --build
@@ -61,3 +76,4 @@ docker compose up -d --build
 
 - The `./db/data` directory must exist before the database container starts.
 - The `./suite` directory is mounted into `/opt/app` in the containers.
+- If JS/CSS returns 404 and nginx logs show "(13: Permission denied)" for files under /opt/app/cache, re-run the chmod commands above.
